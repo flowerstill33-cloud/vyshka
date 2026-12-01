@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вышка</title>
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#0c0a14;--panel:#17132299;--ink:#e9e2d0;--dim:#9a92a8;--acc:#f2b45a;--bad:#d9564a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif}
+body{min-height:100vh;display:flex;justify-content:center;padding:14px}
+#g{width:100%;max-width:640px}
+h1{font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--dim);text-align:center;margin:4px 0 12px;font-weight:400}
+#scene{border-radius:14px;overflow:hidden;border:1px solid #2a2440;background:#000;line-height:0}
+#scene svg{width:100%;height:auto}
+#txt{background:var(--panel);border:1px solid #2a2440;border-radius:14px;margin-top:12px;padding:16px 18px;font-size:18px;line-height:1.55;min-height:150px;white-space:pre-line}
+#txt.bad{border-color:var(--bad)}
+#ch{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+button{font:inherit;font-size:17px;text-align:left;padding:12px 16px;border-radius:12px;border:1px solid #3b3358;background:#1e1830;color:var(--ink);cursor:pointer;animation:in .5s both}
+button:hover,button:focus-visible{border-color:var(--acc);background:#2a2144;outline:none}
+.end{text-align:center;color:var(--acc);letter-spacing:.2em;text-transform:uppercase;font-size:13px;margin:10px 0 0}
+#cnt{text-align:center;color:var(--dim);font-size:13px;margin-top:12px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@keyframes fl{0%,100%{opacity:1}46%{opacity:1}48%{opacity:.15}52%{opacity:.9}55%{opacity:.2}60%{opacity:1}}
+@keyframes tw{50%{opacity:.3}}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.fl{animation:fl 4s infinite}.tw{animation:tw 3s infinite}.sh{animation:sh .25s 4}
+</style></head><body><div id="g">
+<h1>Вышка</h1><div id="scene"></div><div id="txt"></div><div id="ch"></div><div id="cnt"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const found=new Set();
+const TOTAL=5;
+// ---------- рисовка ----------
+const stars=Array.from({length:40},(_,i)=>{const x=(i*97)%400,y=(i*53)%110;return `<circle class="tw" style="animation-delay:${i%5}s" cx="${x}" cy="${y}" r="${i%7?0.8:1.4}" fill="#fff" opacity=".8"/>`}).join('');
+const defs=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0820"/><stop offset="1" stop-color="#2b2150"/></linearGradient>
+<linearGradient id="dw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1030"/><stop offset="1" stop-color="#ef9a4a"/></linearGradient>
+<radialGradient id="lp"><stop offset="0" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+<linearGradient id="bm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6c8" stop-opacity=".75"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient></defs>`;
+const figure=(x,y,s=1,eyes=true)=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="-34" rx="5" ry="6" fill="#07050c"/><path d="M-7 -28 Q0 -34 7 -28 L9 0 L-9 0Z" fill="#07050c"/>${eyes?'<circle cx="-2" cy="-35" r="1" fill="#e8f0c0"/><circle cx="2" cy="-35" r="1" fill="#e8f0c0"/>':''}</g>`;
+function outside(k){
+  const dawn=k==='dawn';
+  let s=`<svg viewBox="0 0 400 240">${defs}<rect width="400" height="240" fill="url(#${dawn?'dw':'sk'})"/>`;
+  if(!dawn)s+=stars+`<circle cx="320" cy="42" r="18" fill="#f4eed2"/><circle cx="313" cy="38" r="3" fill="#dcd5b4"/><circle cx="327" cy="48" r="4" fill="#dcd5b4"/>`;
+  else s+=`<circle cx="120" cy="170" r="34" fill="#ffd98a"/>`;
+  s+=`<path d="M0 190 Q100 160 200 185 T400 175 V240 H0Z" fill="${dawn?'#3a2438':'#120e22'}"/><path d="M0 215 Q120 195 240 210 T400 205 V240 H0Z" fill="${dawn?'#2a1a2c':'#0a0816'}"/>`;
+  // вышка
+  s+=`<g stroke="${dawn?'#150d18':'#05040a'}" stroke-width="3" fill="none"><path d="M262 205 L272 112 M318 205 L308 112 M266 160 H314 M268 140 L310 180 M312 140 L270 180"/></g>
+  <rect x="258" y="86" width="64" height="28" fill="${dawn?'#150d18':'#05040a'}"/><path d="M254 86 L290 68 L326 86Z" fill="${dawn?'#150d18':'#05040a'}"/>
+  <rect class="${k==='ext'?'fl':''}" x="270" y="94" width="14" height="12" fill="${dawn?'#ffd98a':'#f2b45a'}"/><circle cx="277" cy="100" r="22" fill="url(#lp)" opacity=".5"/>`;
+  if(k==='beam')s+=`<path d="M290 80 L-20 150 L-20 215 Z" fill="url(#bm)" transform="translate(0,0)" opacity=".9"/>`;
+  if(k==='ext')s+=figure(120,205,.9);
+  if(k==='crowd'||k==='beam'){[[40,214,1.1],[80,200,.8],[125,210,1],[165,198,.7],[205,214,1.2],[235,200,.8],[15,200,.7],[355,212,1]].forEach(a=>s+=figure(...a,k==='crowd'))}
+  return s+'</svg>';
+}
+function inside(k){
+  let s=`<svg viewBox="0 0 400 240">${defs}<rect width="400" height="240" fill="#1d1830"/><rect y="190" width="400" height="50" fill="#120e1f"/>
+  <path d="M0 190 H400" stroke="#2c2446" stroke-width="3"/>`;
+  // окно
+  s+=`<rect x="40" y="40" width="110" height="110" rx="4" fill="${k==='win'?'#05040a':'#0b0820'}" stroke="#3a2f5a" stroke-width="5"/>`;
+  if(k==='win'){s+=`<g class="sh">${figure(95,150,2.3)}<ellipse cx="95" cy="82" rx="16" ry="20" fill="#d8d6c8"/><circle cx="88" cy="78" r="3" fill="#000"/><circle cx="102" cy="78" r="3" fill="#000"/><path d="M88 92 Q95 99 102 92" stroke="#000" fill="none"/></g>`;}
+  else s+=`<circle cx="120" cy="65" r="9" fill="#f4eed2" opacity=".8"/>`;
+  const slit=k==='win'?14:0;
+  s+=`<path d="M38 36 H${k==='win'?82:96} V156 H38Z" fill="#6b2d44"/><path d="M${k==='win'?108:96} 36 H152 V156 H${k==='win'?108:96}Z" fill="#6b2d44"/>
+  <path d="M52 36 V156 M68 36 V156 M118 36 V156 M134 36 V156" stroke="#4d1f33" stroke-width="3"/>`;
+  // дверь
+  s+=`<rect x="262" y="52" width="92" height="140" rx="3" fill="#3d2a22" stroke="#24160f" stroke-width="4"/><circle cx="276" cy="125" r="4" fill="#c9a24b"/>
+  <rect x="270" y="98" width="46" height="8" rx="2" fill="#8a8a96"/><rect x="298" y="95" width="6" height="14" rx="2" fill="#a8a8b4"/>`;
+  if(k==='door'||k==='doorop'){s+=`<rect x="266" y="188" width="84" height="4" fill="#cbd6a0" opacity=".5"/>`;
+    if(k==='door')s+=`<rect x="276" y="188" width="10" height="4" fill="#000"/><rect x="316" y="188" width="10" height="4" fill="#000"/>`}
+  if(k==='doorop')s+=`<rect x="262" y="52" width="92" height="140" fill="#020106"/><g class="sh"><ellipse cx="308" cy="102" rx="14" ry="17" fill="#07050c"/><path d="M286 118 Q308 108 330 118 V192 H286Z" fill="#07050c"/><circle cx="303" cy="98" r="2" fill="#e8f0c0"/><circle cx="314" cy="98" r="2" fill="#e8f0c0"/></g>`;
+  if(k==='radio')s+=`<rect x="170" y="130" width="70" height="44" rx="5" fill="#3b3a44"/><rect x="178" y="138" width="34" height="14" fill="#6bd18a" opacity=".6" class="fl"/><circle cx="226" cy="146" r="7" fill="#22212a"/><path d="M200 130 L190 90" stroke="#555" stroke-width="3"/>`;
+  if(k==='book')s+=`<rect x="165" y="150" width="80" height="26" fill="#5a3a2a"/><rect x="170" y="144" width="70" height="8" fill="#e6dcc0"/><path d="M178 148 H228" stroke="#555" stroke-width="1"/>`;
+  s+=`<circle cx="205" cy="60" r="60" fill="url(#lp)" class="fl"/><path d="M205 0 V30" stroke="#444"/><path d="M193 38 L205 24 L217 38Z" fill="#c9a24b"/>`;
+  return s+'</svg>';
+}
+function black(){return `<svg viewBox="0 0 400 240"><rect width="400" height="240" fill="#000"/><g class="tw"><circle cx="170" cy="120" r="3" fill="#e8f0c0"/><circle cx="230" cy="120" r="3" fill="#e8f0c0"/></g></svg>`}
+const S={room:()=>inside('room'),door:()=>inside('door'),doorop:()=>inside('doorop'),win:()=>inside('win'),radio:()=>inside('radio'),book:()=>inside('book'),ext:()=>outside('ext'),crowd:()=>outside('crowd'),beam:()=>outside('beam'),dawn:()=>outside('dawn'),black};
+// ---------- сюжет ----------
+const N={
+start:{s:'room',t:`День первый. Ты — новый сторож на вышке посреди бескрайнего поля. Сменщик приедет через три месяца. Еды и воды — с избытком.\n\nВ домике на самом верху ты находишь записку:\n«Внимание, сменщик! С наступлением ночи плотно закрывай шторы на всех окнах, а дверь запирай на засов. Твоё одиночество в поле — лишь иллюзия. Если кто-то постучит в дверь, ни за что не открывай!»\n\nТы усмехаешься. Страшилки. Но на всякий случай задёргиваешь шторы и опускаешь засов.`,c:[['Дождаться ночи','night']]},
+night:{s:'ext',t:`Ночь. Два часа. Свет в домике на миг моргает.\n\nИз любопытства ты чуть приоткрываешь штору. Тьма. Но в этой тьме, посреди поля — едва различимый силуэт. Ты моргаешь — и его нет.\n\n«Показалось», — думаешь ты.\n\nИ тут — стук в дверь.\n\n— Открывай! Смена приехала!\n\nСтранно. Прошёл всего один день.`,c:[['Открыть дверь','open'],['Не открывать, молчать','refuse'],['Крикнуть через дверь: «Кто там?»','ask']]},
+open:{s:'doorop',t:`Ты отодвигаешь засов. За дверью — никого. Только холодный ветер и запах сырой земли.\n\n— Спасибо, — произносит голос за твоей спиной. В твоём домике. Твоим голосом.\n\nСвет гаснет.`,c:[['Дальше…','swap']]},
+swap:{s:'black',end:'bad',name:'Смена приехала',t:`Ты приходишь в себя утром. Сидишь за столом. В руке — ручка, перед тобой записка. Твоим почерком.\n\nЧерез три месяца на горизонте покажется пыльная машина. Новый сменщик поднимется по лестнице, и ты будешь очень рад его видеть.\n\nТы ведь так долго ждал.\n\nКОНЕЦ: «Смена приехала»`,c:[]},
+ask:{s:'door',t:`— Кто там?\n\nПауза. Затем голос, ровный и бодрый:\n— Игорь. Твой сменщик. Ты что, не получил по рации сообщение?\n\nВ щель под дверью видны две тени. Неподвижные. Слишком ровные.\n\nГолос произнёс твоё имя. Ты ведь ему не называл.`,c:[['Проверить рацию','radio'],['Открыть — он знает меня','open'],['Больше не отвечать','refuse']]},
+refuse:{s:'door',t:`Ты замираешь. Стук повторяется — ровно, как часы. Потом стихает.\n\nТишина длится минуту. Две. А потом стучат в окно.\n\nНа высоте двадцати метров.`,c:[['Подойти и заглянуть за штору','look'],['Включить рацию','radio'],['Спрятаться под кровать','hide']]},
+radio:{s:'radio',t:`Рация шипит. Ты называешь позывной вышки.\n\n— Вышка номер семь? — отвечает диспетчер. — У нас нет вышки номер семь. Её сняли с учёта одиннадцать лет назад. Кто вы? Откуда вы звоните?\n\nСвязь обрывается. В динамике остаётся дыхание. Не твоё.`,c:[['Позвать на помощь','help'],['Перевернуть записку','back']]},
+help:{s:'radio',t:`— Приём! Нужна помощь! — кричишь ты.\n\nШипение. Затем:\n— Мы выезжаем. Будем у вас через три часа. Не открывайте никому. Кроме нас.\n\nТы выдыхаешь. Но через минуту тот же голос раздаётся уже за дверью:\n\n— Мы приехали. Открывай.\n\nТы не слышал мотора.`,c:[['Открыть — вдруг это они','open'],['Заткнуть уши и ждать рассвета','hold']]},
+back:{s:'book',t:`На обороте записки — мелкий, торопливый почерк:\n«Они могут только просить. Не отвечай им. Они учатся голосам. Если услышишь свой собственный — значит, ты уже ответил».\n\nИ вдруг за дверью, спокойно, твоим голосом:\n— Открой. Это я.`,c:[['Открыть и посмотреть на себя','self'],['Зажать рот рукой и ждать рассвета','hold']]},
+self:{s:'doorop',t:`Ты открываешь. Он стоит на пороге и улыбается — как ты, только чуть шире.\n\n— Не бойся, — говорит он. — Теперь ты поживёшь снаружи.\n\nТы пытаешься крикнуть. Получается лишь стук.`,c:[['Дальше…','knock']]},
+knock:{s:'black',end:'bad',name:'Снаружи',t:`Ты стоишь в поле. Холодно, но холод не чувствуется. Над тобой вышка, в окне горит свет.\n\nСкоро приедет новый сменщик. Ты уже знаешь, что ему сказать.\n\nКОНЕЦ: «Снаружи»`,c:[]},
+look:{s:'win',t:`Ты отодвигаешь штору — и отшатываешься. В стекло прижато бледное лицо, без бровей, без век. Оно улыбается.\n\nНа миг оно исчезает. Ты смотришь вниз. Всё поле усеяно фигурами. Сотни. Все стоят неподвижно. Все смотрят на твою вышку.`,c:[['Включить прожектор на крыше','light'],['Задёрнуть штору и молчать','hold']]},
+hide:{s:'book',t:`Под кроватью — потрёпанная коробка. В ней вахтенные журналы сторожей. Десятки. Каждый обрывается на первой странице.\n\nПоследняя запись, дрожащей рукой:\n«Они не могут войти. Они могут только просить. Не отвечай им. Не открывай. Не смотри. Ждать до рассвета. Они боятся света».\n\nСверху над тобой скрипит крыша.`,c:[['Лежать молча до рассвета','hold'],['Бежать к прожектору','light']]},
+hold:{s:'dawn',end:'good',name:'Первая ночь',t:`Ты сидишь, вжавшись в угол, считая удары собственного сердца. Стук то затихает, то возвращается — то в дверь, то в окно, то в пол под ногами.\n\nПотом, около шести утра, всё прекращается разом.\n\nСквозь штору пробивается рыжий свет. Ты открываешь окно: поле пустое. Ни следов, ни силуэтов.\n\nНо на двери, снаружи, глубокие царапины. На высоте человеческого роста. И ещё — на высоте второго этажа.\n\nОсталось восемьдесят девять ночей.\n\nКОНЕЦ: «Первая ночь»`,c:[]},
+light:{s:'beam',t:`Ты бежишь по лестнице и включаешь прожектор. Белый луч ложится на поле.\n\nФигуры замирают, как статуи. Они не двигаются, пока на них свет. Но они стоят ближе, чем стояли минуту назад. Гораздо ближе.\n\nИндикатор генератора мигает: хватит часа на три. До рассвета — четыре.`,c:[['Держать свет, пока не кончится топливо','dark'],['Включать луч вспышками, экономя энергию','beacon'],['Спуститься за запасной канистрой','dark2']]},
+dark:{s:'black',end:'bad',name:'Тьма',t:`Генератор кашляет и затихает. Прожектор гаснет.\n\nВ темноте слышно, как поле шагает к вышке. Шаги — в унисон. Потом — по лестнице. Потом — по стене.\n\nНа рассвете приедет сменщик. Он будет очень долго стучать.\n\nКОНЕЦ: «Тьма»`,c:[]},
+dark2:{s:'door',t:`Канистра хранится внизу, за дверью. Ты спускаешься, берёшься за засов.\n\n— Не бойся, — говорит голос снаружи. Мягко, будто за тобой пришёл друг. — Я подержу дверь.\n\nЗасов в твоей руке тёплый.`,c:[['Открыть','open'],['Вернуться наверх','beacon']]},
+beacon:{s:'beam',end:'good',name:'Маяк',t:`Ты включаешь луч на секунду, гасишь на три. Вспышка — они замирают. Темнота — они делают шаг. Ты считаешь шаги и сдвигаешь ритм.\n\nКак маяк. Как часовой.\n\nПервые лучи рассвета окрашивают поле. Фигуры тают вместе с туманом. На траве осталась широкая вытоптанная дорожка, ведущая прямо к вышке.\n\nТы понимаешь, зачем здесь нужен сторож. Не затем, чтобы сторожить поле. Чтобы сторожить то, что под ним.\n\nКОНЕЦ: «Маяк»`,c:[]}
+};
+// ---------- движок ----------
+let timer;
+function go(id){
+  clearInterval(timer);
+  const n=N[id];
+  $('#scene').innerHTML=S[n.s]();
+  const T=$('#txt'),C=$('#ch');
+  T.className=n.end==='bad'?'bad':'';
+  C.innerHTML='';T.textContent='';
+  let i=0;
+  const show=()=>{
+    clearInterval(timer);T.textContent=n.t;
+    if(n.end){found.add(id);const e=document.createElement('div');e.className='end';e.textContent=`Концовок найдено: ${found.size} из ${TOTAL}`;C.append(e);
+      const b=document.createElement('button');b.textContent='Начать сначала';b.onclick=()=>go('start');C.append(b)}
+    else n.c.forEach(([t,to],k)=>{const b=document.createElement('button');b.textContent=t;b.style.animationDelay=k*.12+'s';b.onclick=()=>go(to);C.append(b)});
+    T.onclick=null;
+  };
+  timer=setInterval(()=>{i+=2;T.textContent=n.t.slice(0,i);if(i>=n.t.length)show()},22);
+  T.onclick=show;
+  $('#cnt').textContent=n.end?'':'Нажми на текст, чтобы пропустить анимацию';
+}
+go('start');
+</script></body></html>
